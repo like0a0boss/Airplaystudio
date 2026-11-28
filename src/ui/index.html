@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AirPlay Studio Pro — 2-Way AirPlay & Mastering DSP Console</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP MASTERING HEADER -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1"/>
+            <polygon points="12 15 17 21 7 21 12 15"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">AIRPLAY STUDIO <span class="badge-pro">PRO</span></div>
+          <div class="brand-sub">2-Way AirPlay 2 / RAOP &amp; Mastering Parametric DSP Console</div>
+        </div>
+      </div>
+
+      <div class="topbar-center">
+        <div class="device-select-group">
+          <label for="audioDeviceSelect">PC Audio Output</label>
+          <select id="audioDeviceSelect"></select>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="status-pill" id="wsStatusPill">
+          <span class="dot"></span>
+          <span id="wsStatusText">Connected</span>
+        </div>
+
+        <button id="eqBypassBtn" class="btn-toggle active" title="Bật/Tắt toàn bộ EQ & DSP">
+          <span class="led"></span> DSP ACTIVE
+        </button>
+
+        <button id="limiterBtn" class="btn-toggle active" title="Soft-Knee Mastering Limiter chống vỡ tiếng">
+          <span class="led"></span> LIMITER
+        </button>
+
+        <button id="openLogsBtn" class="btn-secondary" title="Xem nhật ký hoạt động & lỗi trực tiếp">Logs</button>
+
+        <div class="master-vol-wrap">
+          <span class="mono-label">MASTER</span>
+          <input id="masterVolumeSlider" type="range" min="0" max="2" step="0.01" value="0.9" />
+          <span id="masterVolumeLabel" class="mono-val">90%</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN 3-COLUMN STUDIO CONSOLE -->
+    <main class="console-grid">
+      <!-- LEFT DECK: 2-WAY AIRPLAY ENGINE -->
+      <section class="panel left-deck">
+        <!-- RECEIVER CARD -->
+        <div class="card receiver-card">
+          <div class="card-header">
+            <div class="card-title-row">
+              <span class="icon-badge rx">RX</span>
+              <div>
+                <h2>AirPlay Receiver</h2>
+                <p>Nhận nhạc từ iPhone / iPad / Mac vào PC</p>
+              </div>
+            </div>
+            <button id="rxToggleBtn" class="btn-power">Bật Receiver</button>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="field">
+              <label for="rxNameInput">Tên loa AirPlay</label>
+              <input id="rxNameInput" type="text" value="AirPlay Studio PC" maxlength="36" />
+            </div>
+            <div class="field">
+              <label for="rxIfaceSelect">Card mạng LAN/Wi-Fi</label>
+              <select id="rxIfaceSelect"></select>
+            </div>
+          </div>
+
+          <div class="rx-status-box" id="rxStatusBox">
+            <div class="rx-net-row">
+              <span class="rx-beacon" id="rxBeacon"></span>
+              <span id="rxNetLabel" class="mono-val">Offline</span>
+              <span id="rxCodecBadge" class="codec-pill hidden">ALAC</span>
+            </div>
+
+            <div class="rx-now-playing">
+              <div class="art-thumb small" id="rxArtBox">
+                <img id="rxArtImg" alt="" class="hidden" />
+                <div class="art-placeholder" id="rxArtPlaceholder">♫</div>
+              </div>
+              <div class="np-meta">
+                <div class="np-title" id="rxTitle">Waiting for AirPlay Stream...</div>
+                <div class="np-artist" id="rxArtist">Mở Control Center / AirPlay trên iPhone để kết nối</div>
+                <div class="np-client" id="rxClient"></div>
+              </div>
+            </div>
+
+            <div class="mini-progress-wrap">
+              <div class="mini-progress-bar"><div id="rxProgressFill" class="mini-progress-fill"></div></div>
+              <div class="mini-time-row">
+                <span id="rxPosTime">0:00</span>
+                <span id="rxDurTime">0:00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SENDER CARD -->
+        <div class="card sender-card">
+          <div class="card-header">
+            <div class="card-title-row">
+              <span class="icon-badge tx">TX</span>
+              <div>
+                <h2>Sonos / AirPlay Cast</h2>
+                <p>Phát nhạc &amp; âm thanh Windows ra Sonos hoặc AirPlay</p>
+              </div>
+            </div>
+            <button id="txScanBtn" class="btn-secondary">Quét loa</button>
+          </div>
+
+          <!-- WINDOWS SYSTEM AUDIO LIVE STREAM BOX -->
+          <div class="win-cast-box">
+            <div class="win-cast-top">
+              <select id="loopbackSelect" title="Chọn nguồn âm thanh Windows Loopback"></select>
+              <button id="winCastBtn" class="btn-cast">▶ Stream Windows</button>
+            </div>
+            <label class="auto-mute-check">
+              <input type="checkbox" id="autoMuteCheck" checked />
+              <span>Tự tắt tiếng loa Laptop / HDMI khi phát ra loa ngoài</span>
+            </label>
+            <div id="txCastBanner" class="cast-banner hidden"></div>
+          </div>
+
+          <!-- WINDOWS OUTPUT CHANNELS MUTE MIXER -->
+          <div class="win-mixer-box">
+            <div class="win-mixer-head">
+              <span class="mono-label">WINDOWS OUTPUT CHANNELS</span>
+              <div class="mixer-btns">
+                <button id="muteAllWinBtn" class="btn-mini">Mute All</button>
+                <button id="unmuteAllWinBtn" class="btn-mini">Unmute</button>
+              </div>
+            </div>
+            <div id="winEndpointsList" class="win-endpoints-list"></div>
+          </div>
+
+          <div class="segmented-control" id="outputModeGroup" title="Chế độ đầu ra cho Playlist Player">
+            <button data-mode="local" class="seg-btn active">PC Speakers</button>
+            <button data-mode="airplay" class="seg-btn">Sonos / AP</button>
+            <button data-mode="dual" class="seg-btn">Dual (PC+Loa)</button>
+          </div>
+
+          <div class="tx-devices-list" id="txDevicesList">
+            <div class="empty-hint">Nhấn "Quét loa" để tìm Sonos, HomePod, Apple TV hoặc loa AirPlay trong mạng LAN.</div>
+          </div>
+
+          <div class="tx-extra-row">
+            <div class="field grow">
+              <label for="txPasswordInput">Mật khẩu AirPlay (nếu loa yêu cầu)</label>
+              <input id="txPasswordInput" type="password" placeholder="Không bắt buộc" />
+            </div>
+            <div class="field vol-field">
+              <label>Speaker Vol <span id="txVolLabel" class="mono-val">80%</span></label>
+              <input id="txVolSlider" type="range" min="0" max="100" step="1" value="80" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CENTER DECK: PRO PARAMETRIC EQ + SPECTRUM + MASTERING -->
+      <section class="panel center-deck">
+        <div class="card eq-card">
+          <div class="eq-toolbar">
+            <div class="eq-toolbar-left">
+              <h2>Mastering Parametric EQ &amp; RTA Spectrum</h2>
+              <span class="sub-tag">64-Band FFT · Stateful Biquad IIR · 60fps</span>
+            </div>
+            <div class="eq-toolbar-right">
+              <select id="presetSelect" title="Chọn Preset âm thanh"></select>
+              <button id="savePresetBtn" class="btn-icon-text" title="Lưu preset hiện tại">+ Save</button>
+              <button id="deletePresetBtn" class="btn-icon-text danger hidden" title="Xóa custom preset">Del</button>
+              <button id="resetEqBtn" class="btn-icon-text" title="Đưa toàn bộ EQ về 0 dB">Flat</button>
+            </div>
+          </div>
+
+          <!-- INTERACTIVE PRO-Q STYLE CANVAS -->
+          <div class="eq-canvas-wrap">
+            <canvas id="eqCanvas"></canvas>
+            <div class="canvas-overlay-hint">
+              Kéo điểm EQ để chỉnh Freq / Gain · Lăn chuột trên điểm để chỉnh Q · Double-click để reset 0 dB
+            </div>
+          </div>
+
+          <!-- SELECTED BAND INSPECTOR -->
+          <div class="band-inspector" id="bandInspector">
+            <div class="inspector-title">
+              <span class="band-chip" id="inspBandChip">BAND 6 · 1 kHz</span>
+              <label class="switch-inline">
+                <input type="checkbox" id="inspEnabled" checked />
+                <span>Band On</span>
+              </label>
+            </div>
+            <div class="inspector-controls">
+              <div class="insp-item">
+                <label>Type</label>
+                <select id="inspType">
+                  <option value="peaking">Peaking (Bell)</option>
+                  <option value="lowshelf">Low Shelf</option>
+                  <option value="highshelf">High Shelf</option>
+                </select>
+              </div>
+              <div class="insp-item">
+                <label>Freq <span id="inspFreqVal" class="mono-val">1000 Hz</span></label>
+                <input type="range" id="inspFreq" min="20" max="20000" step="1" value="1000" />
+              </div>
+              <div class="insp-item">
+                <label>Gain <span id="inspGainVal" class="mono-val">0.0 dB</span></label>
+                <input type="range" id="inspGain" min="-15" max="15" step="0.1" value="0" />
+              </div>
+              <div class="insp-item">
+                <label>Q Factor <span id="inspQVal" class="mono-val">1.40</span></label>
+                <input type="range" id="inspQ" min="0.3" max="12" step="0.05" value="1.4" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 10-BAND STUDIO FADERS -->
+          <div class="fader-bank" id="faderBank"></div>
+
+          <!-- MASTERING MACRO & METERS ROW -->
+          <div class="mastering-strip">
+            <div class="macro-knobs">
+              <div class="macro-item">
+                <div class="macro-head"><span>Preamp Trim</span><span id="preampVal" class="mono-val">0.0 dB</span></div>
+                <input id="preampSlider" type="range" min="-18" max="18" step="0.5" value="0" />
+              </div>
+              <div class="macro-item">
+                <div class="macro-head"><span>Sub-Bass Warmth</span><span id="bassBoostVal" class="mono-val">+0.0 dB</span></div>
+                <input id="bassBoostSlider" type="range" min="0" max="12" step="0.5" value="0" />
+              </div>
+              <div class="macro-item">
+                <div class="macro-head"><span>Air / Brilliance</span><span id="airBoostVal" class="mono-val">+0.0 dB</span></div>
+                <input id="airBoostSlider" type="range" min="0" max="12" step="0.5" value="0" />
+              </div>
+              <div class="macro-item">
+                <div class="macro-head"><span>Stereo Width</span><span id="stereoWidthVal" class="mono-val">100%</span></div>
+                <input id="stereoWidthSlider" type="range" min="0" max="2" step="0.02" value="1" />
+              </div>
+              <div class="macro-item">
+                <div class="macro-head"><span>Balance L/R</span><span id="balanceVal" class="mono-val">C</span></div>
+                <input id="balanceSlider" type="range" min="-1" max="1" step="0.02" value="0" />
+              </div>
+            </div>
+
+            <div class="meters-rack">
+              <div class="meter-row">
+                <span class="meter-ch">L</span>
+                <div class="meter-track"><div id="meterL" class="meter-fill"></div><div id="peakL" class="meter-peak"></div></div>
+                <span id="dbL" class="mono-val meter-db">-72</span>
+              </div>
+              <div class="meter-row">
+                <span class="meter-ch">R</span>
+                <div class="meter-track"><div id="meterR" class="meter-fill"></div><div id="peakR" class="meter-peak"></div></div>
+                <span id="dbR" class="mono-val meter-db">-72</span>
+              </div>
+              <div class="meter-stats">
+                <span>PHASE: <strong id="corrVal" class="mono-val">+1.00</strong></span>
+                <span>GR: <strong id="grVal" class="mono-val">0.0 dB</strong></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT DECK: PLAYER & PLAYLIST QUEUE -->
+      <section class="panel right-deck">
+        <div class="card player-card">
+          <div class="player-hero">
+            <div class="art-thumb large" id="txArtBox">
+              <img id="txArtImg" alt="" class="hidden" />
+              <div class="art-placeholder" id="txArtPlaceholder">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/>
+                </svg>
+              </div>
+            </div>
+            <div class="hero-info">
+              <div class="hero-badges">
+                <span id="txModeBadge" class="codec-pill">LOCAL</span>
+                <span id="txCodecBadge" class="codec-pill subtle hidden">FLAC</span>
+              </div>
+              <div class="hero-title" id="txTitle">Chưa có bài hát</div>
+              <div class="hero-artist" id="txArtist">Thêm file nhạc hoặc thư mục để phát</div>
+              <div class="hero-status" id="txStatusMsg">Ready</div>
+            </div>
+          </div>
+
+          <div class="seek-section">
+            <input id="txSeekSlider" type="range" min="0" max="100" step="0.5" value="0" />
+            <div class="time-row">
+              <span id="txPosTime">0:00</span>
+              <span id="txDurTime">0:00</span>
+            </div>
+          </div>
+
+          <div class="transport-bar">
+            <button id="shuffleBtn" class="btn-trans small" title="Phát ngẫu nhiên">SHF</button>
+            <button id="prevBtn" class="btn-trans" title="Bài trước">⏮</button>
+            <button id="playPauseBtn" class="btn-trans primary" title="Phát / Tạm dừng">▶</button>
+            <button id="stopBtn" class="btn-trans" title="Dừng">⏹</button>
+            <button id="nextBtn" class="btn-trans" title="Bài kế">⏭</button>
+            <button id="repeatBtn" class="btn-trans small active" title="Chế độ lặp">ALL</button>
+          </div>
+        </div>
+
+        <div class="card queue-card">
+          <div class="card-header">
+            <div>
+              <h2>Playlist Queue</h2>
+              <p id="queueCountLabel">0 tracks · MP3, FLAC, WAV, ALAC, M4A</p>
+            </div>
+            <div class="queue-actions">
+              <button id="addFilesBtn" class="btn-secondary">+ File</button>
+              <button id="addFolderBtn" class="btn-secondary">+ Folder</button>
+              <button id="clearQueueBtn" class="btn-icon-text danger">Clear</button>
+            </div>
+          </div>
+          <div class="queue-list" id="queueList">
+            <div class="empty-hint">Nhấn "+ File" hoặc "+ Folder" để thêm nhạc vào hàng đợi phát qua loa PC hoặc AirPlay.</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- PRESET MODAL -->
+  <div id="presetModal" class="modal hidden">
+    <div class="modal-box">
+      <h3>Lưu Custom EQ Preset</h3>
+      <input id="customPresetNameInput" type="text" placeholder="Ví dụ: Loa JBL Bass Mạnh..." maxlength="40" />
+      <div class="modal-actions">
+        <button id="cancelPresetModal" class="btn-secondary">Hủy</button>
+        <button id="confirmPresetModal" class="btn-power">Lưu Preset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIVE DEBUG LOG MODAL -->
+  <div id="logsModal" class="modal hidden">
+    <div class="modal-box logs-modal-box">
+      <div class="logs-head">
+        <div>
+          <h3>System &amp; AirPlay Debug Logs</h3>
+          <div id="logFilePathLabel" class="mono-sub">data/logs/airplay_studio.log</div>
+        </div>
+        <div class="logs-actions">
+          <button id="copyLogsBtn" class="btn-secondary">Copy</button>
+          <button id="clearLogsBtn" class="btn-icon-text danger">Clear</button>
+          <button id="closeLogsModal" class="btn-secondary">Đóng</button>
+        </div>
+      </div>
+      <div id="logsBody" class="logs-body"></div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
